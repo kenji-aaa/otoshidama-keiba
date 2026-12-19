@@ -100,7 +100,7 @@ function simulateRaceOnce(n) {
   }
   for (let i = 0; i < n; i++) if (finishT[i] === null) finishT[i] = 1e6 + (100 - pos[i]);
   const order = finishT.map((t, i) => [t, i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
-  return { frames, order };
+  return { frames, order, finishT };
 }
 
 // A race is only kept if it is a real dogfight: enough lead changes before the
@@ -121,24 +121,35 @@ function countLeadChanges(frames, n) {
   return ch;
 }
 
+// Finish-time gaps (in 100ms steps) between the first three horses.
+function finishGaps(sim, n) {
+  const t = sim.order.map((i) => sim.finishT[i]);
+  return {
+    g12: t[1] - t[0],
+    g23: n > 2 ? t[2] - t[1] : 0,
+    g13: n > 2 ? t[2] - t[0] : t[1] - t[0],
+  };
+}
+
+// Every race is a photo finish: plenty of lead changes, and 1st/2nd/3rd come home within
+// about a tenth of a second of each other. We simply keep simulating until a race meets that
+// (the conditions don't depend on which horse is which, so every horse still wins equally often).
+const CLOSE_TRIES = 6000;
 function simulateRace(n) {
   const needChanges = n <= 3 ? 3 : n <= 6 ? 5 : 6;
   let best = null;
-  let bestScore = -1;
-  for (let attempt = 0; attempt < 60; attempt++) {
+  let bestScore = Infinity;
+  for (let attempt = 0; attempt < CLOSE_TRIES; attempt++) {
     const sim = simulateRaceOnce(n);
     const ch = countLeadChanges(sim.frames, n);
-    const w = sim.order[0];
-    const k = sim.frames.findIndex((f) => f[w] >= 1000);
-    const f = sim.frames[k];
-    const margin = (1000 - Math.max(...f.filter((_, i) => i !== w))) / 10;
-    if (ch >= needChanges && margin <= 4) return sim;
-    const score = Math.min(ch, needChanges) * 10 - Math.min(margin, 20);
-    if (score > bestScore) { bestScore = score; best = sim; }
+    const g = finishGaps(sim, n);
+    if (ch >= needChanges && g.g12 <= 0.8 && g.g23 <= 0.8 && g.g13 <= 1.4) return sim;
+    // never reached: keep the closest race seen so far as a fallback
+    const score = Math.max(0, needChanges - ch) * 3 + g.g12 + g.g23 + g.g13 * 0.5;
+    if (score < bestScore) { bestScore = score; best = sim; }
   }
   return best;
 }
-
 
 function shuffle(arr) {
   const a = arr.slice();
