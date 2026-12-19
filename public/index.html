@@ -784,7 +784,9 @@
   }
   // Recorded sounds in public/sounds/. Anything that fails to load falls back to the synthesized version.
   // Seconds into sounds/summer.mp3 at which the 1着 name should pop up (null = when the clip ends).
-  var RACE_SUMMER_HIT = null;
+  var RACE_SUMMER_HIT = 4;
+  // -15 dB; the clip is left playing to its end (it fades out by itself).
+  var RACE_SUMMER_GAIN = Math.pow(10, -15 / 20);
   var RACE_SOUND_FILES = {
     summer: 'sounds/summer.mp3',
     fanfare: 'sounds/fanfare.mp3',
@@ -1633,7 +1635,7 @@ var RACE_MEDAL = [
             var buildMs = sumMs ? (RACE_SUMMER_HIT ? RACE_SUMMER_HIT * 1000 : sumMs) : 1800;
             raceLater(function () {
               raceBig('1着は…', 'mid hold', buildMs - 150);
-              if (sumMs) raceSndPlay('summer', 0.9, false); else playRiser(1.6);
+              if (sumMs) raceSndPlay('summer', RACE_SUMMER_GAIN, false); else playRiser(1.6);
             }, tWin);
             if (!sumMs) for (var jc = 0; jc < 5; jc++) raceLater(function () { playKick(0.5); }, tWin + jc * 330);
             raceLater(reveal, tWin + buildMs);
