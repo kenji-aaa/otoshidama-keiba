@@ -1,0 +1,16 @@
+{
+  "name": "otoshidama-keiba",
+  "version": "1.0.0",
+  "private": true,
+  "description": "お年玉取得競馬 - みんなで馬になって走り、1位5,000円・2位3,000円・3位1,000円のお年玉をかけて競う",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  }
+}
