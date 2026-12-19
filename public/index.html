@@ -1309,7 +1309,7 @@ var RACE_MEDAL = [
       c.textBaseline = 'middle'; c.textAlign = 'left';
       if (Math.floor(Date.now() / 450) % 2) { c.fillStyle = '#ff3b30'; c.beginPath(); c.arc(24, 15, 7, 0, 6.3); c.fill(); }
       c.fillStyle = '#fff'; c.font = 'bold 20px ' + RACE_FONT; c.fillText('REPLAY', 40, 16);
-      c.fillStyle = '#ffd54f'; c.font = 'bold 14px ' + RACE_FONT; c.fillText('▶ 0.5x スロー再生', 128, 16);
+      c.fillStyle = '#ffd54f'; c.font = 'bold 14px ' + RACE_FONT; c.fillText('▶ ' + (r._rate || 0.5).toFixed(2).replace(/0$/, '') + 'x スロー再生', 128, 16);
       for (var mk = Math.min(3, n) - 1; mk >= 0; mk--) {
         var wi2 = r.order[mk];
         if (cur[wi2] < 1000) continue;
@@ -1484,7 +1484,12 @@ var RACE_MEDAL = [
       function rframe(now) {
         if (document.getElementById('race-game').hidden) { raceStop(); return; }
         var dt = now - rLast; rLast = now;
-        rs = Math.min(sB, rs + (dt / r.stepMs) * 0.5);
+        // normal slow-mo 0.5x, then crawling (about 0.08x) while the first three cross the line
+        var near = Math.max(cross[wi] - 2.5 - rs, rs - (c3 + 2.5), 0);
+        var kk = Math.min(1, near / 3);
+        var rate = 0.08 + 0.42 * kk * kk * (3 - 2 * kk);
+        r._rate = rate;
+        rs = Math.min(sB, rs + (dt / r.stepMs) * rate);
         var cu = raceInterp(r, Math.min(rs, S - 1));
         var ld = 0;
         for (var q = 1; q < n; q++) if (cu[q] > cu[ld]) ld = q;
